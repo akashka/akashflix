@@ -6,9 +6,11 @@ import { useLanguage, useSiteContent } from '../i18n/LanguageContext'
 interface Props {
   featured: TitleItem
   onPlay: (item: TitleItem) => void
+  onInfo: (item: TitleItem) => void
+  badge?: string | null
 }
 
-export function HeroBillboard({ featured, onPlay }: Props) {
+export function HeroBillboard({ featured, onPlay, onInfo, badge }: Props) {
   const { t, lang } = useLanguage()
   const { profile } = useSiteContent()
   const meta = [
@@ -53,7 +55,7 @@ export function HeroBillboard({ featured, onPlay }: Props) {
             <Play size={26} fill="currentColor" />
             {t('Play')}
           </button>
-          <button type="button" className="btn-nf btn-nf-info" onClick={() => onPlay(featured)}>
+          <button type="button" className="btn-nf btn-nf-info" onClick={() => onInfo(featured)}>
             <Info size={22} />
             {t('More Info')}
           </button>
@@ -64,7 +66,7 @@ export function HeroBillboard({ featured, onPlay }: Props) {
         <span className="hero-badge-pill">
           {t('In')} {languages}
         </span>
-        <span className="hero-badge-pill">{t('React meets Scale')}</span>
+        <span className="hero-badge-pill">{t(badge || 'React meets Scale')}</span>
       </div>
     </section>
   )

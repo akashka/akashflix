@@ -6,9 +6,12 @@ interface Props {
   items: TitleItem[]
   onOpen: (item: TitleItem) => void
   onExplore?: () => void
+  eyebrow?: string | null
+  title?: string | null
+  blurb?: string | null
 }
 
-export function FeaturedCollection({ items, onOpen, onExplore }: Props) {
+export function FeaturedCollection({ items, onOpen, onExplore, eyebrow, title, blurb }: Props) {
   const { t } = useLanguage()
   return (
     <section className="featured-collection" aria-label="Featured collection">
@@ -21,10 +24,10 @@ export function FeaturedCollection({ items, onOpen, onExplore }: Props) {
 
       <div className="featured-collection-inner">
         <div className="featured-collection-copy">
-          <p className="featured-collection-eyebrow">{t('Featured Collection')}</p>
-          <h2 className="featured-collection-title">{t('Career Highlights')}</h2>
+          <p className="featured-collection-eyebrow">{t(eyebrow || 'Featured Collection')}</p>
+          <h2 className="featured-collection-title">{t(title || 'Career Highlights')}</h2>
           <p className="featured-collection-blurb">
-            {t('Flagship products and platforms from across the seasons — loyalty, AI, and systems built to scale.')}
+            {t(blurb || 'Flagship products and platforms from across the seasons — loyalty, AI, and systems built to scale.')}
           </p>
           <button type="button" className="featured-collection-cta" onClick={onExplore}>
             {t('Explore All')}

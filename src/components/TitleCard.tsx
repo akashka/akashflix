@@ -1,5 +1,6 @@
 import type { TitleBadge, TitleItem } from '../data/profile'
 import { useLanguage } from '../i18n/LanguageContext'
+import { TasteActions } from './TasteActions'
 
 interface Props {
   item: TitleItem
@@ -35,23 +36,23 @@ export function TitleCard({
   const statusLabel = !numbered && item.badge ? t(STATUS_LABEL[item.badge] ?? '') : undefined
 
   return (
-    <article
+    <div
       className={`card ${numbered ? 'numbered' : ''} edge-${edge}`}
       data-card-id={cardId}
-      onClick={() => onOpen(item)}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault()
-          onOpen(item)
-        }
+      onClick={(event) => {
+        if ((event.target as HTMLElement).closest('button')) return
+        onOpen(item)
       }}
-      role="button"
-      tabIndex={0}
-      aria-label={`${item.title} — ${item.subtitle}`}
     >
       {numbered && item.topTen != null && <div className="rank">{item.topTen}</div>}
 
       <div className="card-poster">
+        <button
+          type="button"
+          className="card-open"
+          aria-label={`${item.title} — ${item.subtitle}`}
+          onClick={() => onOpen(item)}
+        />
         <div
           className="card-poster-inner"
           style={{ backgroundImage: bg, backgroundSize: 'cover', backgroundPosition: 'center' }}
@@ -65,12 +66,15 @@ export function TitleCard({
             <div className="card-progress-fill" style={{ width: `${progress}%` }} />
           </div>
         )}
+        <div className="card-actions">
+          <TasteActions titleId={item.id} />
+        </div>
       </div>
 
       <div className="card-meta">
         <p className="card-title">{item.title}</p>
         <p className="card-sub">{item.subtitle}</p>
       </div>
-    </article>
+    </div>
   )
 }

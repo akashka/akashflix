@@ -27,6 +27,8 @@ export interface TitleItem {
   image?: string
   logo?: string
   video?: string
+  /** AI still of Akash in the lead role, shown when Play opens */
+  scene?: string
 }
 
 export const media = {
@@ -53,7 +55,7 @@ const art: Record<string, Pick<TitleItem, 'image' | 'logo' | 'video'>> = {
   reward360: {
     image: '/media/posters/edge-rewards.jpg',
     logo: '/media/logos/edge-logo.png',
-    video: '/media/hero-trailer.mp4',
+    video: '/media/scenes/scene-reward360.mp4?v=2',
   },
   'reckonsys-architect': { image: '/media/posters/architect.jpg' },
   betterplace: { image: '/media/posters/betterplace.jpg' },
@@ -65,7 +67,7 @@ const art: Record<string, Pick<TitleItem, 'image' | 'logo' | 'video'>> = {
     image: '/media/posters/edge-rewards.jpg',
     logo: '/media/logos/axis-bank.svg',
   },
-  lms: { image: '/media/posters/lms.jpg', logo: '/media/logos/learnbuddy.svg' },
+  lms: { image: '/media/posters/lms.jpg' },
   'activate-ai': {
     image: '/media/posters/activate-ai.jpg',
     logo: '/media/logos/activate-ai.svg',
@@ -97,7 +99,11 @@ const art: Record<string, Pick<TitleItem, 'image' | 'logo' | 'video'>> = {
 }
 
 function withArt<T extends { id: string }>(item: T): TitleItem {
-  return { ...(item as unknown as TitleItem), ...art[item.id] }
+  const titled = { ...(item as unknown as TitleItem), ...art[item.id] }
+  return {
+    ...titled,
+    scene: `/media/scenes/scene-${titled.id}.jpg?v=2`,
+  }
 }
 
 export interface ContentRow {
@@ -173,8 +179,8 @@ export const connectLinks = [
 export const featured: TitleItem = withArt({
   id: 'reward360',
   kind: 'experience',
-  title: 'Staff Software Engineer',
-  subtitle: 'Reward360 · R360 Group',
+  title: 'Reward360',
+  subtitle: 'Staff Software Engineer',
   year: '2026',
   duration: 'Now Streaming',
   rating: '98% Match',
@@ -196,8 +202,8 @@ const experienceRaw: TitleItem[] = [
   {
     id: 'reckonsys-architect',
     kind: 'experience',
-    title: 'Tech Architect',
-    subtitle: 'Reckonsys Tech Labs',
+    title: 'Reckonsys Tech Labs',
+    subtitle: 'Tech Architect',
     year: '2025–2026',
     duration: '1y 7m',
     rating: '96% Match',
@@ -214,8 +220,8 @@ const experienceRaw: TitleItem[] = [
   {
     id: 'betterplace',
     kind: 'experience',
-    title: 'Senior Software Engineer',
-    subtitle: 'BetterPlace',
+    title: 'BetterPlace',
+    subtitle: 'Senior Software Engineer',
     year: '2021–2025',
     duration: '3y 6m',
     rating: '95% Match',
@@ -232,8 +238,8 @@ const experienceRaw: TitleItem[] = [
   {
     id: 'reckonsys-sse',
     kind: 'experience',
-    title: 'Senior Software Engineer',
-    subtitle: 'Reckonsys Tech Labs',
+    title: 'Reckonsys Tech Labs',
+    subtitle: 'Senior Software Engineer',
     year: '2019–2021',
     duration: '2y 6m',
     rating: '93% Match',
@@ -249,8 +255,8 @@ const experienceRaw: TitleItem[] = [
   {
     id: 'axisrooms',
     kind: 'experience',
-    title: 'Senior Frontend Developer',
-    subtitle: 'AxisRooms',
+    title: 'AxisRooms',
+    subtitle: 'Senior Frontend Developer',
     year: '2016–2019',
     duration: '2y 2m',
     rating: '91% Match',
@@ -266,8 +272,8 @@ const experienceRaw: TitleItem[] = [
   {
     id: 'rentongo',
     kind: 'experience',
-    title: 'Web Developer',
-    subtitle: 'RentOnGo',
+    title: 'RentOnGo',
+    subtitle: 'Web Developer',
     year: '2016',
     duration: '6m',
     rating: '88% Match',
@@ -283,8 +289,8 @@ const experienceRaw: TitleItem[] = [
   {
     id: 'ellegant',
     kind: 'experience',
-    title: 'Software Developer',
-    subtitle: 'Ellegant Apps',
+    title: 'Ellegant Apps',
+    subtitle: 'Software Developer',
     year: '2015–2016',
     duration: '1y 2m',
     rating: '86% Match',
@@ -306,7 +312,7 @@ export const projects: TitleItem[] = [
     id: 'edge-rewards',
     kind: 'project',
     title: 'Edge Rewards Portal',
-    subtitle: 'Axis Bank · Reward360',
+    subtitle: 'Reward360 · Axis Bank',
     year: 'Featured',
     duration: 'Flagship',
     rating: '99% Match',
@@ -358,7 +364,7 @@ export const projects: TitleItem[] = [
     id: 'catalog-uploader',
     kind: 'project',
     title: 'Catalog Bulk Uploader',
-    subtitle: 'Reward Ops Tooling',
+    subtitle: 'Reward360 · Reward ops',
     year: 'Recent',
     duration: 'Tooling',
     rating: '90% Match',
@@ -374,7 +380,7 @@ export const projects: TitleItem[] = [
     id: 'product-audit',
     kind: 'project',
     title: 'Product Audit Cron',
-    subtitle: 'Data Quality Engine',
+    subtitle: 'Catalogue audit',
     year: 'Recent',
     duration: 'Automation',
     rating: '91% Match',
@@ -387,18 +393,22 @@ export const projects: TitleItem[] = [
     badge: 'new-episode',
     maturity: '12Y+',
   },
+].map(withArt)
+
+/** Work that is not a company engagement and not a public GitHub repo. */
+export const independentProjects: TitleItem[] = [
   {
     id: 'propsahi',
     kind: 'project',
     title: 'PropSahi',
-    subtitle: 'Property Intelligence',
-    year: 'Side Quest',
+    subtitle: 'Independent · PropTech',
+    year: 'Side project',
     duration: 'Product',
     rating: '89% Match',
     match: 89,
     genres: ['Next.js', 'PropTech', 'UI'],
     synopsis:
-      'Property intelligence and verification experiences — modern web product work exploring real-estate workflows and data clarity.',
+      'Property intelligence and verification experiences — an independent product exploring real-estate workflows and data clarity, separate from company work and public GitHub repos.',
     accent: '#1e40af',
     accentSecondary: '#60a5fa',
     maturity: '12Y+',
@@ -700,14 +710,14 @@ export const recommendations: TitleItem[] = [
     id: 'bishal',
     kind: 'recommendation',
     title: 'Bishal Karki',
-    subtitle: 'Edge Rewards Portal · Axis Bank',
+    subtitle: 'Senior Software Engineer',
     year: 'Rec',
     duration: 'Colleague',
     rating: '100% Match',
     match: 100,
-    genres: ['Ownership', 'Frontend', 'Delivery'],
+    genres: ['Edge Rewards', 'Axis Bank', 'Frontend'],
     synopsis:
-      '“I worked with Akash on V2 of the Edge Rewards Portal for Axis Bank, where he led frontend development. He brought strong frontend engineering skills… with a focus on building maintainable, scalable, and reliable UI. He took ownership of the frontend implementation… I’d recommend Akash to any team looking for a capable software engineer who combines technical expertise with a strong sense of ownership.”',
+      '“I worked with Akash on V2 of the Edge Rewards Portal for Axis Bank, where he led frontend development. He brought strong frontend engineering skills to the project, with a focus on building maintainable, scalable, and reliable UI. He took ownership of the frontend implementation and worked collaboratively with the team to deliver the product. I’d recommend Akash to any team looking for a capable software engineer who combines technical expertise with a strong sense of ownership.”',
     accent: '#7c2d12',
     accentSecondary: '#ea580c',
     maturity: 'All Ages',
@@ -716,14 +726,14 @@ export const recommendations: TitleItem[] = [
     id: 'gaurang',
     kind: 'recommendation',
     title: 'Gaurang Parab',
-    subtitle: 'Former Manager',
+    subtitle: 'Senior Engineering Manager, Betterplace',
     year: 'Rec',
     duration: 'Manager',
     rating: '100% Match',
     match: 100,
-    genres: ['React', 'Leadership', 'UX'],
+    genres: ['React', 'Leadership', 'Mentorship'],
     synopsis:
-      '“I had the pleasure of working closely with Akash as his manager… he is an exceptional front-end developer. With expertise in React.js, he consistently demonstrated outstanding technical skills… He excels at creating scalable, maintainable code… Beyond his technical expertise, Akash is a collaborative and proactive team player who mentors junior team members.”',
+      '“I had the pleasure of working closely with Akash as his manager, and I can confidently say he is an exceptional front-end developer. With expertise in React.js, he consistently demonstrated outstanding technical skills, problem-solving abilities, and an unwavering commitment to delivering high-quality user experiences. One of the standout qualities of Akash is his ability to take complex requirements and translate them into intuitive and efficient front-end solutions. He excels at creating scalable, maintainable code and is always up-to-date with the latest front-end technologies and best practices. Beyond his technical expertise, Akash is a collaborative and proactive team player. He communicates effectively, mentors junior team members, and always contributes to fostering a positive and productive team environment. His ability to balance technical depth with a strong sense of ownership and accountability has been instrumental in the success of our projects. Akash would be an incredible asset to any organization, and I wholeheartedly recommend him for any role that requires strong front-end development skills and a passion for building exceptional products.”',
     accent: '#1e3a5f',
     accentSecondary: '#38bdf8',
     maturity: 'All Ages',
@@ -734,11 +744,11 @@ const topTenCareer: TitleItem[] = [
   { ...projects[0], topTen: 1 },
   { ...experience[1], topTen: 2 },
   { ...experience[2], topTen: 3 },
-  { ...featured, topTen: 4 },
+  { ...experience[0], topTen: 4 },
   { ...projects[1], topTen: 5 },
-  { ...experience[3], topTen: 6 },
+  { ...githubProjects[0], topTen: 6 },
   { ...projects[2], topTen: 7 },
-  { ...projects[4], topTen: 8 },
+  { ...githubProjects[1], topTen: 8 },
   { ...experience[4], topTen: 9 },
   { ...skills[0], topTen: 10 },
 ]
@@ -753,7 +763,12 @@ export const rows: ContentRow[] = [
   {
     id: 'continue',
     title: 'Continue Watching',
-    items: [featured, experience[1], experience[2], projects[0], projects[1]],
+    items: [experience[0], experience[1], experience[2], projects[0], projects[1]],
+  },
+  {
+    id: 'trending',
+    title: 'Trending Now',
+    items: [projects[0], githubProjects[0], experience[1], githubProjects[1], experience[2], projects[2]],
   },
   {
     id: 'experience',
@@ -761,14 +776,39 @@ export const rows: ContentRow[] = [
     items: experience,
   },
   {
+    id: 'reward360',
+    title: 'Because You Watched Reward360',
+    items: [experience[0], projects[0], projects[3], projects[4]],
+  },
+  {
     id: 'projects',
     title: 'Original Projects',
     items: projects,
   },
   {
+    id: 'again',
+    title: 'Watch It Again',
+    items: [experience[3], experience[4], experience[5], experience[6]],
+  },
+  {
     id: 'github',
     title: 'From the Vault · GitHub',
     items: githubProjects,
+  },
+  {
+    id: 'fresh',
+    title: 'New Releases',
+    items: [githubProjects[0], githubProjects[1], githubProjects[8], independentProjects[0]],
+  },
+  {
+    id: 'gems',
+    title: 'Hidden Gems',
+    items: githubProjects.slice(2, 8),
+  },
+  {
+    id: 'weekend',
+    title: 'Weekend Binge',
+    items: [independentProjects[0], githubProjects[3], githubProjects[8], githubProjects[4]],
   },
   {
     id: 'skills',
@@ -791,6 +831,7 @@ export const allTitles: TitleItem[] = [
   ...experience,
   ...projects,
   ...githubProjects,
+  ...independentProjects,
   ...skills,
   ...education,
   ...recommendations,

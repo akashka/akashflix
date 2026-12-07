@@ -1,16 +1,21 @@
 import { useEffect } from 'react'
-import { Plus, ThumbsUp, X, Play } from 'lucide-react'
-import type { TitleItem } from '../data/profile'
+import { X, Play } from 'lucide-react'
+import { allTitles, type TitleItem } from '../data/profile'
 import { useLanguage, useSiteContent } from '../i18n/LanguageContext'
+import { topicFromText } from '../taste/topics'
+import { useTaste } from '../taste/TasteContext'
+import { TasteActions } from './TasteActions'
 
 interface Props {
   item: TitleItem | null
   onClose: () => void
+  onPlay: (item: TitleItem) => void
 }
 
-export function DetailModal({ item, onClose }: Props) {
+export function DetailModal({ item, onClose, onPlay }: Props) {
   const { t } = useLanguage()
   const { profile } = useSiteContent()
+  const taste = useTaste()
   useEffect(() => {
     if (!item) return
     const onKey = (e: KeyboardEvent) => {
@@ -19,15 +24,20 @@ export function DetailModal({ item, onClose }: Props) {
     document.body.style.overflow = 'hidden'
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = ''
       window.removeEventListener('keydown', onKey)
+      if (!document.querySelector('.scene-player')) document.body.style.overflow = ''
     }
   }, [item, onClose])
 
   if (!item) return null
 
-  const bg = item.image
-    ? `linear-gradient(to top, #181818 0%, rgba(24,24,24,.25) 42%, transparent 70%), url(${item.image})`
+  const source = allTitles.find((entry) => entry.id === item.id)
+  const sourceGenres = source?.genres ?? item.genres
+  const match = taste.matchFor(item)
+  const note = taste.noteFor(item.id)
+  const still = item.scene ?? item.image
+  const bg = still
+    ? `linear-gradient(to top, #181818 0%, rgba(24,24,24,.25) 42%, transparent 70%), url(${still})`
     : `linear-gradient(135deg, ${item.accentSecondary} 0%, ${item.accent} 50%, #111 100%)`
 
   return (
@@ -51,10 +61,12 @@ export function DetailModal({ item, onClose }: Props) {
           className="modal-hero"
           style={{ backgroundImage: bg, backgroundSize: 'cover', backgroundPosition: 'center' }}
         >
-          {item.video && (
-            <video className="modal-video" autoPlay muted loop playsInline poster={item.image}>
+          {item.video ? (
+            <video className="modal-video" autoPlay muted loop playsInline poster={still}>
               <source src={item.video} type="video/mp4" />
             </video>
+          ) : (
+            still && <img className="modal-video" src={still} alt="" />
           )}
           {item.logo && <img className="modal-logo" src={item.logo} alt="" />}
           <div className="modal-hero-content">
@@ -62,28 +74,11 @@ export function DetailModal({ item, onClose }: Props) {
               {item.title}
             </h2>
             <div className="hero-actions">
-              {item.link ? (
-                <a
-                  className="btn btn-play-red"
-                  href={item.link}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Play size={20} fill="currentColor" />
-                  {item.link.includes('github.com') ? t('View on GitHub') : t('Open')}
-                </a>
-              ) : (
-                <button type="button" className="btn btn-play-red">
-                  <Play size={20} fill="currentColor" />
-                  {t('Play')}
-                </button>
-              )}
-              <button type="button" className="icon-circle" aria-label={t('Add to My List')} style={{ width: 40, height: 40 }}>
-                <Plus size={18} />
+              <button type="button" className="btn btn-play-red" onClick={() => onPlay(item)}>
+                <Play size={20} fill="currentColor" />
+                {t('Play')}
               </button>
-              <button type="button" className="icon-circle" aria-label={t('Like')} style={{ width: 40, height: 40 }}>
-                <ThumbsUp size={18} />
-              </button>
+              <TasteActions titleId={item.id} variant="modal" />
             </div>
           </div>
         </div>
@@ -91,7 +86,7 @@ export function DetailModal({ item, onClose }: Props) {
         <div className="modal-body">
           <div>
             <div className="hero-meta">
-              <span className="modal-match">{item.match}% {t('Match')}</span>
+              <span className="modal-match">{match}% {t('Match')}</span>
               <span>{item.year}</span>
               <span className="hero-chip">{item.maturity}</span>
               <span>{item.duration}</span>
@@ -99,6 +94,7 @@ export function DetailModal({ item, onClose }: Props) {
               <span className="hero-chip">HD</span>
             </div>
             <p className="modal-synopsis">{item.synopsis}</p>
+            {note && <p className="modal-taste">{t(note)}</p>}
           </div>
 
           <aside className="modal-side">
@@ -117,26 +113,48 @@ export function DetailModal({ item, onClose }: Props) {
             <div>
               <strong>{t('This title is:')} </strong>
               {item.kind === 'experience'
-                ? t('Career Highlight')
-                : item.kind === 'project'
-                  ? t('Original Project')
-                  : item.kind === 'skill'
-                    ? t('Core Skill')
-                    : item.kind === 'recommendation'
-                      ? t('Peer Endorsement')
-                      : t('Origin Story')}
+                ? t('Company')
+                : item.link?.includes('github.com')
+                  ? t('GitHub Project')
+                  : item.id === 'propsahi'
+                    ? t('Independent Project')
+                    : item.kind === 'project'
+                      ? t('Company Project')
+                      : item.kind === 'skill'
+                        ? t('Skill')
+                        : item.kind === 'recommendation'
+                          ? t('Recommendation')
+                          : t('Education')}
             </div>
             <div className="modal-tags">
-              {item.genres.map((g) => (
-                <span key={g} className="modal-tag">
-                  {g}
-                </span>
-              ))}
+              {item.genres.map((genre, index) => {
+                const sourceGenre = sourceGenres[index] ?? genre
+                const topic = topicFromText(sourceGenre)
+                if (!topic) {
+                  return (
+                    <span key={genre} className="modal-tag">
+                      {genre}
+                    </span>
+                  )
+                }
+                const pinned = taste.isPinned(topic.id)
+                return (
+                  <button
+                    key={genre}
+                    type="button"
+                    className={`modal-tag${pinned ? ' on' : ''}`}
+                    aria-pressed={pinned}
+                    onClick={() => taste.pinGenre(sourceGenre)}
+                  >
+                    {genre}
+                  </button>
+                )
+              })}
             </div>
             {item.link && (
               <div style={{ marginTop: '1rem' }}>
                 <a href={item.link} target="_blank" rel="noreferrer" style={{ color: '#54b9c5' }}>
-                  {t('Visit company')} →
+                  {item.link.includes('github.com') ? t('View on GitHub') : t('Visit company')} →
                 </a>
               </div>
             )}

@@ -33,6 +33,7 @@ const SKIP_KEYS = new Set([
   'image',
   'logo',
   'video',
+  'scene',
   'accent',
   'accentSecondary',
   'email',

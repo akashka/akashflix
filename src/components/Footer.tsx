@@ -4,21 +4,22 @@ import { useLanguage } from '../i18n/LanguageContext'
 const columns: { label: string; href: string }[][] = [
   [
     { label: 'Home', href: '#home' },
-    { label: 'Shows', href: '#experience' },
-    { label: 'Movies', href: '#projects' },
-    { label: 'New & Popular', href: '#skills' },
-  ],
-  [
     { label: 'Top 10', href: '#top10' },
-    { label: 'Education', href: '#education' },
-    { label: 'Chapters', href: '#chapters' },
-    { label: 'Recommendations', href: '#recs' },
+    { label: 'Experience', href: '#experience' },
+    { label: 'Originals', href: '#projects' },
+    { label: 'Trending Now', href: '#trending' },
   ],
   [
-    { label: 'Skills', href: '#skills-panel' },
-    { label: 'GitHub Vault', href: '#github' },
-    { label: 'Continue Watching', href: '#continue' },
-    { label: 'My List', href: '#contact' },
+    { label: 'From the Vault', href: '#github' },
+    { label: 'New Releases', href: '#fresh' },
+    { label: 'Hidden Gems', href: '#gems' },
+    { label: 'Watch It Again', href: '#again' },
+  ],
+  [
+    { label: 'Skills', href: '#skills' },
+    { label: 'Recommendations', href: '#recs' },
+    { label: 'Chapters', href: '#chapters' },
+    { label: 'Education', href: '#education' },
   ],
   [
     { label: 'LinkedIn', href: profile.linkedin },
